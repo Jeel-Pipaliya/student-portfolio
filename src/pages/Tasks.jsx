@@ -9,7 +9,8 @@ import {
   logoutUser,
   getStoredUser,
   getStoredToken,
-  generateTaskDescription
+  generateTaskDescription,
+  BASE_URL
 } from "../api";
 import Toast from "../components/Toast";
 import ConfirmModal from "../components/ConfirmModal";
@@ -31,10 +32,10 @@ const INITIAL_FALLBACK_TASKS = [
     completed: true,
     createdAt: new Date().toISOString(),
     _links: {
-      self: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d191", method: "GET" },
-      update: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d191", method: "PUT" },
-      delete: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d191", method: "DELETE" },
-      collection: { href: "http://localhost:5000/tasks", method: "GET" }
+      self: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d191`, method: "GET" },
+      update: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d191`, method: "PUT" },
+      delete: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d191`, method: "DELETE" },
+      collection: { href: `${BASE_URL}/tasks`, method: "GET" }
     }
   },
   {
@@ -47,10 +48,10 @@ const INITIAL_FALLBACK_TASKS = [
     completed: false,
     createdAt: new Date().toISOString(),
     _links: {
-      self: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d192", method: "GET" },
-      update: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d192", method: "PUT" },
-      delete: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d192", method: "DELETE" },
-      collection: { href: "http://localhost:5000/tasks", method: "GET" }
+      self: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d192`, method: "GET" },
+      update: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d192`, method: "PUT" },
+      delete: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d192`, method: "DELETE" },
+      collection: { href: `${BASE_URL}/tasks`, method: "GET" }
     }
   },
   {
@@ -63,10 +64,10 @@ const INITIAL_FALLBACK_TASKS = [
     completed: true,
     createdAt: new Date().toISOString(),
     _links: {
-      self: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d193", method: "GET" },
-      update: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d193", method: "PUT" },
-      delete: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d193", method: "DELETE" },
-      collection: { href: "http://localhost:5000/tasks", method: "GET" }
+      self: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d193`, method: "GET" },
+      update: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d193`, method: "PUT" },
+      delete: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d193`, method: "DELETE" },
+      collection: { href: `${BASE_URL}/tasks`, method: "GET" }
     }
   },
   {
@@ -79,10 +80,10 @@ const INITIAL_FALLBACK_TASKS = [
     completed: true,
     createdAt: new Date().toISOString(),
     _links: {
-      self: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d194", method: "GET" },
-      update: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d194", method: "PUT" },
-      delete: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d194", method: "DELETE" },
-      collection: { href: "http://localhost:5000/tasks", method: "GET" }
+      self: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d194`, method: "GET" },
+      update: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d194`, method: "PUT" },
+      delete: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d194`, method: "DELETE" },
+      collection: { href: `${BASE_URL}/tasks`, method: "GET" }
     }
   },
   {
@@ -95,10 +96,10 @@ const INITIAL_FALLBACK_TASKS = [
     completed: false,
     createdAt: new Date().toISOString(),
     _links: {
-      self: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d195", method: "GET" },
-      update: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d195", method: "PUT" },
-      delete: { href: "http://localhost:5000/tasks/671542e191a2bc31a0e8d195", method: "DELETE" },
-      collection: { href: "http://localhost:5000/tasks", method: "GET" }
+      self: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d195`, method: "GET" },
+      update: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d195`, method: "PUT" },
+      delete: { href: `${BASE_URL}/tasks/671542e191a2bc31a0e8d195`, method: "DELETE" },
+      collection: { href: `${BASE_URL}/tasks`, method: "GET" }
     }
   }
 ];
@@ -330,7 +331,7 @@ function Tasks() {
   // Practical 9: In-Memory Cache Flush
   const handleFlushCache = async () => {
     try {
-      const res = await fetch("http://localhost:5000/cache/flush", { method: "POST" });
+      const res = await fetch(`${BASE_URL}/cache/flush`, { method: "POST" });
       const data = await res.json();
       addToast(data.message, "info", "Cache Invalidation Triggered");
       fetchTasks(true);
@@ -347,7 +348,7 @@ function Tasks() {
   const fetchEventTelemetry = async () => {
     setEventLoading(true);
     try {
-      const res = await fetch("http://localhost:5000/events/stats");
+      const res = await fetch(`${BASE_URL}/events/stats`);
       const data = await res.json();
       setEventStats(data);
     } catch (e) {
@@ -359,7 +360,7 @@ function Tasks() {
 
   const handleSimulateEventError = async () => {
     try {
-      const res = await fetch("http://localhost:5000/events/simulate-error", {
+      const res = await fetch(`${BASE_URL}/events/simulate-error`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: "Simulated background notification dispatch failure (testing error listener)" })
@@ -529,10 +530,10 @@ function Tasks() {
       createdAt: new Date().toISOString(),
       isOptimistic: true,
       _links: {
-        self: { href: `http://localhost:5000/tasks/${tempId}`, method: "GET" },
-        update: { href: `http://localhost:5000/tasks/${tempId}`, method: "PUT" },
-        delete: { href: `http://localhost:5000/tasks/${tempId}`, method: "DELETE" },
-        collection: { href: "http://localhost:5000/tasks", method: "GET" }
+        self: { href: `${BASE_URL}/tasks/${tempId}`, method: "GET" },
+        update: { href: `${BASE_URL}/tasks/${tempId}`, method: "PUT" },
+        delete: { href: `${BASE_URL}/tasks/${tempId}`, method: "DELETE" },
+        collection: { href: `${BASE_URL}/tasks`, method: "GET" }
       }
     };
 
@@ -790,7 +791,7 @@ function Tasks() {
             </span>
             <span className="status-subtext">
               {isApiOnline
-                ? "Connected to http://localhost:5000 • JWT Bearer Token active"
+                ? `Connected to ${BASE_URL} • JWT Bearer Token active`
                 : "Run 'npm run server' in student-portfolio to connect backend"}
             </span>
           </div>

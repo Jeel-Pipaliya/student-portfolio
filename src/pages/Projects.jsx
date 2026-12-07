@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import Spinner from "../components/Spinner";
 import ErrorMessage from "../components/ErrorMessage";
-import { getTasks } from "../api";
+import { getTasks, BASE_URL } from "../api";
 import { Link } from "react-router-dom";
 
 function Projects() {
@@ -39,7 +39,7 @@ function Projects() {
       })
       .catch((err) => {
         setTaskError(
-          err.message || "Failed to connect to Express/MongoDB backend at http://localhost:5000"
+          err.message || `Failed to connect to Express/MongoDB backend at ${BASE_URL}`
         );
       })
       .finally(() => {
@@ -320,7 +320,7 @@ function Projects() {
           {taskLoading && (
             <div className="state-placeholder">
               <Spinner />
-              <p>Connecting to Node/Express backend at http://localhost:5000...</p>
+              <p>Connecting to Node/Express backend at {BASE_URL}...</p>
             </div>
           )}
 

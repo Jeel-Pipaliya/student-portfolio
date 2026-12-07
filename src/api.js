@@ -3,7 +3,9 @@
  * Connects React Frontend (port 5173) to Express & MongoDB Backend (port 5000)
  */
 
-export const BASE_URL = 'http://localhost:5000';
+// Centralized API Base URL (Configurable via VITE_API_URL for production deployment)
+const rawBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+export const BASE_URL = rawBaseUrl.endsWith('/') ? rawBaseUrl.slice(0, -1) : rawBaseUrl;
 
 const TOKEN_KEY = 'portfolio_auth_token';
 const USER_KEY = 'portfolio_auth_user';
