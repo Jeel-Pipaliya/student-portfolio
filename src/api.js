@@ -3,8 +3,10 @@
  * Connects React Frontend (port 5173) to Express & MongoDB Backend (port 5000)
  */
 
-// Centralized API Base URL (Configurable via VITE_API_URL for production deployment)
-const rawBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+// Centralized API Base URL (Uses VITE_API_URL if set, '/api' on Vercel production, or localhost in dev)
+const rawBaseUrl =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? '/api' : 'http://localhost:5000');
 export const BASE_URL = rawBaseUrl.endsWith('/') ? rawBaseUrl.slice(0, -1) : rawBaseUrl;
 
 const TOKEN_KEY = 'portfolio_auth_token';
@@ -225,7 +227,8 @@ export async function checkServerHealth() {
  * Calls backend AI service with rate-limiting and graceful degradation
  */
 export async function generateTaskDescription({ title, category }) {
-  return request('/api/ai/generate-description', {
+  const endpoint = BASE_URL === '/api' ? '/ai/generate-description' : '/api/ai/generate-description';
+  return request(endpoint, {
     method: 'POST',
     body: JSON.stringify({ title, category }),
   });

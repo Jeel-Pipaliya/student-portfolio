@@ -15,11 +15,13 @@ import { aiService } from './ai.js';
 
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/portfolio_tasks';
 const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_jwt_key_practical_7_24AIML051';
 
 let isMongoConnected = false;
+let dbConnectPromise = null;
 
 // Initial portfolio milestone seeds based on Jeel Pipaliya's ML projects & research
 const INITIAL_SEEDS = [
@@ -96,9 +98,14 @@ let memoryUsers = [];
 // 1. MongoDB Database Connection with Mongoose ODM
 // ============================================================================
 async function connectDB() {
+  if (mongoose.connection.readyState === 1) {
+    isMongoConnected = true;
+    return true;
+  }
+
   try {
     await mongoose.connect(MONGO_URI, {
-      serverSelectionTimeoutMS: 2500
+      serverSelectionTimeoutMS: 5000
     });
     isMongoConnected = true;
     console.log(`[MongoDB] Connected successfully to: ${MONGO_URI}`);
@@ -122,14 +129,33 @@ async function connectDB() {
       });
       console.log(`[MongoDB] Seeded default authentication user: jeel@portfolio.dev / password123`);
     }
+    return true;
   } catch (err) {
     isMongoConnected = false;
     console.warn(`[MongoDB Warning] Could not connect to MongoDB daemon (${err.message}).`);
     console.warn(`[Resilience] Running in resilient in-memory Mongoose & Auth simulation mode.`);
+    return false;
   }
 }
 
-connectDB();
+function ensureDB() {
+  if (mongoose.connection.readyState === 1) {
+    isMongoConnected = true;
+    return Promise.resolve(true);
+  }
+  if (!dbConnectPromise) {
+    dbConnectPromise = connectDB().finally(() => {
+      if (!isMongoConnected) {
+        dbConnectPromise = null;
+      }
+    });
+  }
+  return dbConnectPromise;
+}
+
+if (process.env.NODE_ENV !== 'test') {
+  ensureDB();
+}
 
 // Helper to append Level 3 HATEOAS hypermedia links
 const withLinks = (task, req) => {
@@ -155,6 +181,14 @@ const withLinks = (task, req) => {
 
 // Global Middleware 1: CORS
 app.use(cors());
+
+// Ensure database connection is ready on serverless cold starts
+app.use(async (req, res, next) => {
+  if (process.env.NODE_ENV !== 'test') {
+    await ensureDB();
+  }
+  next();
+});
 
 // Global Middleware 2: Request Logger (Logs Method, URL, and Timestamp)
 app.use((req, res, next) => {
@@ -800,7 +834,7 @@ app.post('/events/clear-logs', (req, res) => {
  * - Implements rate limiting (Supplementary Problem 2)
  * - Implements graceful degradation when AI API fails or times out
  */
-app.post('/api/ai/generate-description', async (req, res) => {
+app.post(['/api/ai/generate-description', '/ai/generate-description'], async (req, res) => {
   try {
     const { title, category } = req.body || {};
 
@@ -860,6 +894,6 @@ app.use((err, req, res, next) => {
 export { app };
 export default app;
 
-if (process.env.NODE_ENV !== "test") {
+if (process.env.NODE_ENV !== "test" && !process.env.VERCEL) {
   app.listen(PORT, () => console.log(`Task Management & JWT Auth API running on port ${PORT}`));
 }
